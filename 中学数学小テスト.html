@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中学数学 小テスト作成</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --error: #dc2626;
+    --warning: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif; background: var(--bg); color: var(--text); }
+
+  header { background: var(--primary); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 1.2rem; }
+  header span { font-size: 1.4rem; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .panel h2 { font-size: 1rem; margin-bottom: 14px; color: var(--text); display:flex; align-items:center; gap:8px; }
+  .panel h2 .step { background: var(--primary); color:#fff; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.8rem; }
+
+  /* 単元選択 */
+  .grade-block { margin-bottom: 14px; }
+  .grade-title { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; display:flex; align-items:center; gap:10px; }
+  .grade-title button { font-size:0.72rem; padding:2px 8px; border:1px solid var(--border); background:#fff; border-radius:6px; cursor:pointer; color:var(--primary); }
+  .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .unit-chip { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 2px solid var(--border); border-radius: 9px; cursor: pointer; font-size: 0.85rem; transition: all 0.12s; user-select:none; }
+  .unit-chip:hover { border-color: var(--primary); }
+  .unit-chip input { width:15px; height:15px; cursor:pointer; }
+  .unit-chip.checked { border-color: var(--primary); background: #eff6ff; }
+
+  /* 設定行 */
+  .config-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+  .config-item label { display:block; font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-bottom:5px; }
+  .config-item input, .config-item select { padding: 9px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+  .config-item input[type=number] { width: 90px; }
+  .config-item input[type=text] { width: 220px; }
+
+  /* ボタン */
+  .btn { padding: 11px 22px; border-radius: 9px; border: none; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #fff; color: var(--text); border: 2px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-sm { padding: 6px 14px; font-size: 0.82rem; border-radius: 7px; }
+  .btn-lg { padding: 13px 30px; font-size:1rem; }
+  .action-bar { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn:focus-visible,
+  .config-item input:focus-visible,
+  .config-item select:focus-visible,
+  .student-bar select:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  .hint-text { font-size:0.8rem; color:var(--text-muted); margin-top:6px; }
+  .empty-note { color:var(--text-muted); font-size:0.88rem; padding:10px; text-align:center; }
+
+  /* 生徒バー */
+  .student-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .student-bar select { min-width:180px; padding:9px 12px; border:2px solid var(--border); border-radius:8px; font-size:0.95rem; }
+
+  /* ダッシュボード */
+  .dash-overall { font-size:0.9rem; margin-bottom:16px; padding:12px 16px; background:#eff6ff; border-radius:9px; line-height:1.6; }
+  .dash-overall b { color:var(--primary); font-size:1.1rem; }
+  .dash-grade { margin-bottom:16px; }
+  .dash-grade h3 { font-size:0.82rem; color:var(--text-muted); margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:4px; }
+  .dash-row { display:flex; align-items:center; gap:10px; padding:5px 0; }
+  .dash-label { min-width:150px; font-size:0.86rem; }
+  .dash-barwrap { flex:1; background:var(--border); border-radius:99px; height:14px; overflow:hidden; min-width:60px; }
+  .dash-bar { height:100%; border-radius:99px; transition:width 0.4s; }
+  .dash-pct { min-width:108px; text-align:right; font-size:0.82rem; color:var(--text-muted); }
+  .weak-tag { display:inline-block; background:#fef2f2; color:var(--error); font-size:0.68rem; padding:1px 7px; border-radius:10px; margin-left:6px; font-weight:700; }
+
+  /* 弱点モード操作 */
+  .weakness-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+  .weakness-row label { display:flex; align-items:center; gap:7px; font-size:0.9rem; cursor:pointer; }
+  .weakness-row input[type=checkbox] { width:16px; height:16px; cursor:pointer; }
+
+  /* ===== 採点モード ===== */
+  .grade-summary { display:flex; gap:24px; align-items:center; flex-wrap:wrap; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--border); }
+  .gs-item { text-align:center; }
+  .gs-item .v { font-size:1.7rem; font-weight:800; }
+  .gs-item .l { font-size:0.72rem; color:var(--text-muted); }
+  .gs-score .v { color: var(--primary); }
+  .gs-correct .v { color: var(--success); }
+  .gs-wrong .v { color: var(--error); }
+
+  .answer-item { padding: 12px 0; border-bottom: 1px dashed var(--border); display:flex; gap:14px; align-items:flex-start; }
+  .answer-item:last-child { border-bottom:none; }
+  .ai-num { font-weight:700; color:var(--primary); min-width:34px; font-size:0.95rem; padding-top:3px; }
+  .ai-body { flex:1; }
+  .ai-q { font-size:0.9rem; color:var(--text); line-height:1.6; }
+  .ai-unit { font-size:0.72rem; color:var(--text-muted); }
+  .ai-answer { margin-top:5px; font-size:1rem; font-weight:700; color:var(--success); }
+  .ai-answer .lbl { font-size:0.72rem; color:var(--text-muted); font-weight:400; margin-right:6px; }
+  .ai-mark { display:flex; gap:6px; align-items:center; padding-top:2px; }
+  .mark-btn { width:42px; height:42px; border-radius:9px; border:2px solid var(--border); background:#fff; font-size:1.2rem; cursor:pointer; transition:all 0.12s; }
+  .mark-btn.maru.on { border-color:var(--success); background:#f0fdf4; color:var(--success); }
+  .mark-btn.batsu.on { border-color:var(--error); background:#fef2f2; color:var(--error); }
+
+  /* ===== 印刷用ワークシート（画面では非表示） ===== */
+  #worksheet { display: none; }
+
+  @media print {
+    body { background:#fff; }
+    header, .container > .panel, .no-print { display:none !important; }
+    .container { padding:0; max-width:none; margin:0; }
+    #worksheet { display:block; }
+  }
+
+  /* ワークシートの体裁 */
+  .ws-page { width: 100%; padding: 12mm 14mm; color:#000; font-size: 10.5pt; }
+  .ws-header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom: 2px solid #000; padding-bottom:6px; margin-bottom:10px; }
+  .ws-title { font-size: 15pt; font-weight: 800; }
+  .ws-meta { font-size: 9pt; text-align:right; line-height:1.5; }
+  .ws-namebox { border:1px solid #000; padding: 4px 8px; margin-top:4px; font-size:9pt; }
+  .ws-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 7mm 8mm; }
+  .ws-item { display:flex; gap:6px; break-inside: avoid; page-break-inside: avoid; }
+  .ws-qnum { font-weight:700; min-width: 20px; }
+  .ws-qbody { flex:1; }
+  .ws-qtext { line-height:1.55; white-space:pre-line; }
+  .ws-ansline { border-bottom: 1px solid #888; height: 46px; margin-top: 8px; }
+  .ws-footer { margin-top:10px; text-align:center; font-size:8pt; color:#444; }
+</style>
+</head>
+<body>
+
+<header>
+  <span>📝</span>
+  <h1>中学数学 小テスト作成</h1>
+</header>
+
+<div class="container">
+
+  <!-- 生徒の管理 -->
+  <div class="panel no-print">
+    <h2>👤 生徒の管理</h2>
+    <div class="student-bar">
+      <select id="studentSelect" onchange="onStudentChange()"></select>
+      <button class="btn btn-secondary btn-sm" onclick="addStudent()">＋ 追加</button>
+      <button class="btn btn-secondary btn-sm" onclick="renameStudent()">名前変更</button>
+      <button class="btn btn-secondary btn-sm" onclick="deleteStudent()">削除</button>
+      <span style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="exportCsv()">📊 成績をCSV出力</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportData()">💾 バックアップ保存</button>
+        <label class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center;">📂 読み込み<input type="file" accept="application/json" hidden onchange="importData(event)"></label>
+      </span>
+    </div>
+    <div class="hint-text">成績は自動でこのPCに保存されます。別のPCでも使う場合は「バックアップ保存」で書き出し、「読み込み」で復元してください。</div>
+  </div>
+
+  <!-- STEP1: 単元選択 -->
+  <div class="panel no-print">
+    <h2><span class="step">1</span>出題する単元を選ぶ（複数選択可）</h2>
+    <div id="unitArea"></div>
+  </div>
+
+  <!-- STEP2: 設定 -->
+  <div class="panel">
+    <h2><span class="step">2</span>テストの設定</h2>
+    <div class="config-row">
+      <div class="config-item">
+        <label for="titleInput">タイトル</label>
+        <input type="text" id="titleInput" value="数学 小テスト">
+      </div>
+      <div class="config-item">
+        <label for="countInput">問題数</label>
+        <input type="number" id="countInput" value="10" min="1" max="30">
+      </div>
+      <div class="config-item">
+        <label for="diffSelect">難易度</label>
+        <select id="diffSelect">
+          <option value="easy">やさしい</option>
+          <option value="normal" selected>ふつう</option>
+          <option value="hard">むずかしい</option>
+          <option value="mix">ミックス</option>
+        </select>
+      </div>
+    </div>
+    <div class="action-bar" style="margin-top:18px;">
+      <button class="btn btn-primary btn-lg" id="genBtn" onclick="generateTest()">テストを作成 →</button>
+    </div>
+    <div class="hint-text">選んだ単元からランダムに問題を生成します。同じ設定でも毎回ちがう問題（類題）が作られます。</div>
+    <div class="weakness-row">
+      <label><input type="checkbox" id="weaknessMode"> 弱点を重点的に出題する（選んだ単元の中で、正答率の低い単元を多めに出題）</label>
+      <button class="btn btn-secondary btn-sm" onclick="selectWeakUnits()">弱点単元を自動で選ぶ</button>
+    </div>
+  </div>
+
+  <!-- STEP3: 印刷＆採点 -->
+  <div class="panel no-print" id="resultPanel" style="display:none;">
+    <h2><span class="step">3</span>印刷して解かせ、画面で採点する</h2>
+    <div class="action-bar" style="margin-bottom:18px;">
+      <button class="btn btn-primary" onclick="window.print()">🖨 問題を印刷（A4縦）</button>
+      <button class="btn btn-secondary" onclick="generateTest()">🔄 別の問題で作り直す</button>
+    </div>
+
+    <div class="grade-summary">
+      <div class="gs-item gs-score"><div class="v" id="scoreVal">－</div><div class="l">得点</div></div>
+      <div class="gs-item gs-correct"><div class="v" id="correctVal">0</div><div class="l">正解</div></div>
+      <div class="gs-item gs-wrong"><div class="v" id="wrongVal">0</div><div class="l">不正解</div></div>
+      <div class="gs-item"><div class="v" id="rateVal">－</div><div class="l">正答率</div></div>
+      <div style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn btn-secondary" onclick="markAll(true)">全部○</button>
+        <button class="btn btn-secondary" onclick="resetMarks()">採点リセット</button>
+        <button class="btn btn-primary" id="recordBtn" onclick="recordResult()">✔ この成績を記録</button>
+      </div>
+    </div>
+
+    <div id="answerList"></div>
+  </div>
+
+  <!-- 成績ダッシュボード -->
+  <div class="panel no-print" id="dashPanel">
+    <h2>📊 <span id="dashName">（生徒未選択）</span> の単元別成績</h2>
+    <div id="dashBody"></div>
+  </div>
+
+</div>
+
+<!-- ===== 印刷用ワークシート ===== -->
+<div id="worksheet">
+  <div class="ws-page">
+    <div class="ws-header">
+      <div>
+        <div class="ws-title" id="wsTitle">数学 小テスト</div>
+        <div class="ws-namebox">組　　　番　　　名前　　　　　　　　　　　　　　</div>
+      </div>
+      <div class="ws-meta">
+        <div id="wsDate"></div>
+        <div>得点　　　　／　<span id="wsTotal"></span></div>
+      </div>
+    </div>
+    <div class="ws-grid" id="wsGrid"></div>
+    <div class="ws-footer">※ 答えは各問の線の上に書きなさい。</div>
+  </div>
+</div>
+
+<script>
+// ===== 乱数ユーティリティ =====
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+const nonzero = (a, b) => { let v; do { v = rnd(a,b); } while(v===0); return v; };
+const gcd = (a,b) => b===0 ? a : gcd(b, a%b);
+const frac = (n,d) => { const g=gcd(Math.abs(n),Math.abs(d))||1; return [n/g, d/g]; };
+const fracStr = (n,d) => { if(d===1) return String(n); if(d===-1) return String(-n); return `${n}/${d}`; };
+
+// ===== 単元定義 =====
+const UNITS = {
+  '中1': [
+    { id:'pos_neg_calc',   label:'正負の数の計算' },
+    { id:'pos_neg_mul',    label:'正負の数（乗除）' },
+    { id:'char_expr',      label:'文字式' },
+    { id:'substitution',   label:'式の値（代入）' },
+    { id:'linear_eq',      label:'1次方程式' },
+    { id:'ratio_prop',     label:'比例・反比例' },
+    { id:'angle_basic',    label:'角度の計算' },
+    { id:'area_basic',     label:'図形の面積' },
+    { id:'volume_basic',   label:'立体の体積' },
+    { id:'data_basic',     label:'資料の整理' },
+  ],
+  '中2': [
+    { id:'poly_calc',      label:'多項式の計算' },
+    { id:'linear_sys',     label:'連立方程式' },
+    { id:'linear_func',    label:'1次関数' },
+    { id:'parallel_angle', label:'平行線と角度' },
+    { id:'triangle_angle', label:'三角形の角度' },
+    { id:'probability',    label:'確率' },
+    { id:'inequality',     label:'不等式' },
+    { id:'data_dist',      label:'データの分布' },
+  ],
+  '中3': [
+    { id:'expand',         label:'式の展開' },
+    { id:'factor',         label:'因数分解' },
+    { id:'sqrt_calc',      label:'平方根の計算' },
+    { id:'quadratic_eq',   label:'2次方程式' },
+    { id:'quadratic_func', label:'2次関数' },
+    { id:'similar',        label:'相似' },
+    { id:'circle_angle',   label:'円の角度' },
+    { id:'pythagorean',    label:'三平方の定理' },
+  ]
+};
+const LABEL_OF = {};
+Object.values(UNITS).flat().forEach(u => LABEL_OF[u.id] = u.label);
+
+// ===== 問題生成エンジン =====
+const generators = {
+  pos_neg_calc: (diff) => {
+    let a,b,op,ans,q;
+    if(diff==='easy') {
+      a=rnd(1,10); b=rnd(1,10); op=choice(['+','-']);
+      ans = op==='+'? a+b : a-b;
+      q=`${a} ${op} ${b}`;
+    } else if(diff==='normal') {
+      a=nonzero(-15,15); b=nonzero(-15,15); op=choice(['+','-']);
+      ans = op==='+'? a+b : a-b;
+      q=`(${a}) ${op} (${b})`;
+    } else {
+      a=nonzero(-20,20); b=nonzero(-20,20); let c=nonzero(-10,10);
+      let op2=choice(['+','-']);
+      ans = a + b + (op2==='+'?c:-c);
+      q=`(${a}) + (${b}) ${op2} (${c})`;
+    }
+    return { q:`次の計算をしなさい。\n${q}`, ans:String(ans) };
+  },
+  pos_neg_mul: (diff) => {
+    let a,b,ans,q;
+    if(diff==='easy') {
+      a=rnd(1,9); b=rnd(1,9); const neg=choice([true,false]);
+      ans = neg ? -(a*b) : a*b;
+      q=`${neg?'(-'+a+')':a} × ${b}`;
+    } else if(diff==='normal') {
+      a=nonzero(-12,12); b=nonzero(-12,12); ans=a*b;
+      q=`(${a}) × (${b})`;
+    } else {
+      a=nonzero(-10,10); b=nonzero(-10,10); const c=nonzero(-5,5); ans=a*b*c;
+      q=`(${a}) × (${b}) × (${c})`;
+    }
+    return { q:`次の計算をしなさい。\n${q}`, ans:String(ans) };
+  },
+  char_expr: (diff) => {
+    let a,b,q,ans;
+    if(diff==='easy') {
+      a=rnd(2,9);
+      const forms=[
+        [`x の ${a} 倍を文字式で表しなさい。`, `${a}x`],
+        [`x に ${a} をたした数を文字式で表しなさい。`, `x+${a}`],
+        [`x から ${a} をひいた数を文字式で表しなさい。`, `x-${a}`],
+        [`x を ${a} でわった数を文字式で表しなさい。`, `x/${a}`],
+        [`1本 ${a} 円の鉛筆を x 本買ったときの代金を文字式で表しなさい。`, `${a}x`],
+        [`${a} から x をひいた数を文字式で表しなさい。`, `${a}-x`],
+      ];
+      const f=choice(forms); q=f[0]; ans=f[1];
+    } else if(diff==='normal') {
+      a=rnd(2,9); b=nonzero(-9,9);
+      q=`次の式を計算しなさい。\n${a}x ${b>=0?'+':''}${b}x`; ans=`${a+b}x`;
+    } else {
+      a=rnd(2,6); b=rnd(2,6); const c=nonzero(-8,8); const d=nonzero(-8,8);
+      q=`次の式を計算しなさい。\n${a}x ${c>=0?'+':''}${c} + ${b}x ${d>=0?'+':''}${d}`;
+      const coef=a+b, cons=c+d;
+      ans = cons===0 ? `${coef}x` : `${coef}x${cons>=0?'+':''}${cons}`;
+    }
+    return { q, ans };
+  },
+  substitution: (diff) => {
+    let a,b,xv,ans,q;
+    if(diff==='easy') {
+      a=rnd(2,9); xv=rnd(1,9);
+      q=`x = ${xv} のとき、${a}x の値を求めなさい。`; ans=String(a*xv);
+    } else if(diff==='normal') {
+      a=rnd(2,8); b=nonzero(-9,9); xv=rnd(-5,8);
+      q=`x = ${xv} のとき、${a}x ${b>=0?'+':''}${b} の値を求めなさい。`; ans=String(a*xv+b);
+    } else {
+      a=rnd(2,5); b=nonzero(-6,6); xv=nonzero(-4,4); const yv=nonzero(-4,4);
+      q=`x = ${xv}, y = ${yv} のとき、${a}x ${b>=0?'+':''}${b}y の値を求めなさい。`; ans=String(a*xv+b*yv);
+    }
+    return { q, ans };
+  },
+  linear_eq: (diff) => {
+    let a,b,c,ans,q;
+    if(diff==='easy') {
+      ans=rnd(1,10); a=rnd(2,9); b=a*ans;
+      q=`${a}x = ${b}`;
+    } else if(diff==='normal') {
+      ans=rnd(-8,8); a=rnd(2,7); b=nonzero(-10,10); c=a*ans+b;
+      q=`${a}x ${b>=0?'+':''}${b} = ${c}`;
+    } else {
+      ans=rnd(-9,9); const lA=rnd(3,6); const rA=rnd(1,lA-1); const lB=nonzero(-9,9);
+      const rBfix = (lA-rA)*ans + lB;
+      q=`${lA}x ${lB>=0?'+':''}${lB} = ${rA}x ${rBfix>=0?'+':''}${rBfix}`;
+    }
+    return { q:`次の方程式を解きなさい。\n${q}`, ans:`x=${ans}` };
+  },
+  ratio_prop: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(2,6); const x=rnd(2,10);
+      q=`y は x に比例し、x=1 のとき y=${a} です。x=${x} のときの y を求めなさい。`; ans=String(a*x);
+    } else if(diff==='normal') {
+      const k=rnd(2,8); const x1=rnd(2,6); const y1=k*x1; const x2=rnd(2,10);
+      q=`y は x に比例し、x=${x1} のとき y=${y1} です。x=${x2} のときの y を求めなさい。`; ans=String(k*x2);
+    } else {
+      // 反比例。比例定数kはx1,x2の公倍数にして必ず割り切れるようにする
+      const x1=choice([2,3,4,6]); let x2=choice([2,3,4,6]);
+      const base = (x1*x2)/gcd(x1,x2);        // x1,x2の最小公倍数
+      const k = base * rnd(1,4);
+      q=`y は x に反比例し、x=${x1} のとき y=${k/x1} です。x=${x2} のときの y を求めなさい。`; ans=String(k/x2);
+    }
+    return { q, ans };
+  },
+  angle_basic: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(20,80);
+      q=`一直線上の2つの角の一方が ${a}° です。もう一方の角を求めなさい。`; ans=String(180-a);
+    } else if(diff==='normal') {
+      const a=rnd(30,80); const b=rnd(20,Math.min(70,175-a));
+      q=`三角形の2つの内角が ${a}°, ${b}° のとき、残りの内角を求めなさい。`; ans=String(180-a-b);
+    } else {
+      const a=rnd(60,100); const b=rnd(60,100);
+      q=`四角形の3つの内角が ${a}°, ${b}°, 90° のとき、残りの内角を求めなさい。`; ans=String(360-a-b-90);
+    }
+    return { q, ans:`${ans}°` };
+  },
+  area_basic: (diff) => {
+    const pools = { easy:['rect','square','parallelogram'], normal:['triangle','parallelogram','trapezoid'], hard:['circle','sector','circumference'] };
+    const t = choice(pools[diff]||pools.normal);
+    if(t==='rect'){ const w=rnd(3,15),h=rnd(3,15); return {q:`縦 ${h} cm、横 ${w} cm の長方形の面積を求めなさい。`,ans:String(w*h),unit:'cm²'}; }
+    if(t==='square'){ const a=rnd(3,15); return {q:`1辺 ${a} cm の正方形の面積を求めなさい。`,ans:String(a*a),unit:'cm²'}; }
+    if(t==='parallelogram'){ const b=rnd(3,15),h=rnd(3,12); return {q:`底辺 ${b} cm、高さ ${h} cm の平行四辺形の面積を求めなさい。`,ans:String(b*h),unit:'cm²'}; }
+    if(t==='triangle'){ const b=rnd(3,16),h=rnd(2,6)*2; return {q:`底辺 ${b} cm、高さ ${h} cm の三角形の面積を求めなさい。`,ans:String(b*h/2),unit:'cm²'}; }
+    if(t==='trapezoid'){ const a=rnd(3,10),b=rnd(3,10),h=rnd(2,6)*2; return {q:`上底 ${a} cm、下底 ${b} cm、高さ ${h} cm の台形の面積を求めなさい。`,ans:String((a+b)*h/2),unit:'cm²'}; }
+    if(t==='circle'){ const r=rnd(2,9); return {q:`半径 ${r} cm の円の面積を求めなさい。（π を使って答えよ）`,ans:`${r*r}π`,unit:'cm²'}; }
+    if(t==='circumference'){ const r=rnd(2,12); return {q:`半径 ${r} cm の円の周の長さを求めなさい。（π を使って答えよ）`,ans:`${2*r}π`,unit:'cm'}; }
+    /* sector */ const r=choice([2,4,6,8]), deg=choice([90,180]); return {q:`半径 ${r} cm、中心角 ${deg}° のおうぎ形の面積を求めなさい。（π を使って答えよ）`,ans:`${r*r*deg/360}π`,unit:'cm²'};
+  },
+  volume_basic: (diff) => {
+    const pools = { easy:['cube','box'], normal:['prism','cylinder'], hard:['pyramid','cone','sphere'] };
+    const t = choice(pools[diff]||pools.normal);
+    if(t==='cube'){ const a=rnd(2,9); return {q:`1辺 ${a} cm の立方体の体積を求めなさい。`,ans:String(a**3),unit:'cm³'}; }
+    if(t==='box'){ const w=rnd(3,9),d=rnd(2,9),h=rnd(3,10); return {q:`縦 ${d} cm、横 ${w} cm、高さ ${h} cm の直方体の体積を求めなさい。`,ans:String(w*d*h),unit:'cm³'}; }
+    if(t==='prism'){ const b=rnd(3,10),hh=rnd(2,6)*2,l=rnd(3,10); return {q:`底面が底辺 ${b} cm・高さ ${hh} cm の三角形、高さ ${l} cm の三角柱の体積を求めなさい。`,ans:String(b*hh/2*l),unit:'cm³'}; }
+    if(t==='cylinder'){ const r=rnd(2,7),h=rnd(3,10); return {q:`底面の半径 ${r} cm、高さ ${h} cm の円柱の体積を求めなさい。（π を使って答えよ）`,ans:`${r*r*h}π`,unit:'cm³'}; }
+    if(t==='pyramid'){ const a=rnd(3,9),h=choice([3,6,9,12]); return {q:`底面が1辺 ${a} cm の正方形、高さ ${h} cm の正四角錐の体積を求めなさい。`,ans:String(a*a*h/3),unit:'cm³'}; }
+    if(t==='cone'){ const r=rnd(2,8),h=choice([3,6,9,12]); return {q:`底面の半径 ${r} cm、高さ ${h} cm の円錐の体積を求めなさい。（π を使って答えよ）`,ans:`${r*r*h/3}π`,unit:'cm³'}; }
+    /* sphere */ const r=choice([3,6]); return {q:`半径 ${r} cm の球の体積を求めなさい。（π を使って答えよ）`,ans:`${4*r**3/3}π`,unit:'cm³'};
+  },
+  poly_calc: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(2,6), b=nonzero(-6,6), c=rnd(2,6), d=nonzero(-6,6);
+      const rx=a+c, rc=b+d;
+      q=`(${a}x ${b>=0?'+':''}${b}) + (${c}x ${d>=0?'+':''}${d})`;
+      ans = rc===0?`${rx}x`:`${rx}x${rc>=0?'+':''}${rc}`;
+    } else if(diff==='normal') {
+      const a=rnd(3,7), b=nonzero(-8,8), c=rnd(1,5), d=nonzero(-6,6);
+      const rx=a-c, rc=b-d;
+      q=`(${a}x ${b>=0?'+':''}${b}) - (${c}x ${d>=0?'+':''}${d})`;
+      ans = rc===0?`${rx}x`:`${rx}x${rc>=0?'+':''}${rc}`;
+    } else {
+      const k=rnd(2,5), a=rnd(2,6), b=nonzero(-6,6);
+      const rx=k*a, rc=k*b;
+      q=`${k}(${a}x ${b>=0?'+':''}${b})`;
+      ans = `${rx}x${rc>=0?'+':''}${rc}`;
+    }
+    return { q:`次の式を計算しなさい。\n${q}`, ans };
+  },
+  linear_sys: (diff) => {
+    const x=rnd(-5,8), y=rnd(-5,8);
+    let q,ans=`x=${x}, y=${y}`;
+    if(diff==='easy') {
+      q=`x + y = ${x+y}\nx - y = ${x-y}`;
+    } else if(diff==='normal') {
+      const a1=rnd(1,3), b1=rnd(1,3), a2=rnd(1,3), b2=rnd(2,4);
+      q=`${a1}x + ${b1}y = ${a1*x+b1*y}\n${a2}x + ${b2}y = ${a2*x+b2*y}`;
+    } else {
+      const a1=rnd(2,4), b1=nonzero(-3,3), a2=nonzero(-3,3), b2=rnd(2,4);
+      q=`${a1}x ${b1>=0?'+':''}${b1}y = ${a1*x+b1*y}\n${a2}x ${b2>=0?'+':''}${b2}y = ${a2*x+b2*y}`;
+    }
+    return { q:`次の連立方程式を解きなさい。\n${q}`, ans };
+  },
+  linear_func: (diff) => {
+    const a=nonzero(-5,5), b=nonzero(-8,8);
+    let q,ans;
+    if(diff==='easy') {
+      const x=rnd(-5,8);
+      q=`y = ${a}x ${b>=0?'+':''}${b} で、x = ${x} のときの y を求めなさい。`; ans=String(a*x+b);
+    } else if(diff==='normal') {
+      q=`1次関数 y = ${a}x ${b>=0?'+':''}${b} の傾きと切片を答えなさい。`; ans=`傾き${a}切片${b}`;
+    } else {
+      const x1=rnd(-4,0), x2=rnd(1,6);
+      q=`2点 (${x1}, ${a*x1+b}), (${x2}, ${a*x2+b}) を通る1次関数の式を求めなさい。`;
+      ans=`y=${a}x${b>=0?'+':''}${b}`;
+    }
+    return { q, ans };
+  },
+  parallel_angle: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(30,80);
+      q=`平行な2直線にできる錯角の一方が ${a}° です。もう一方の錯角を求めなさい。`; ans=`${a}°`;
+    } else if(diff==='normal') {
+      const a=rnd(40,110);
+      q=`平行な2直線にできる同側内角の一方が ${a}° です。他方を求めなさい。`; ans=`${180-a}°`;
+    } else {
+      const a=rnd(15,40)*2;  // 必ず偶数 → x が整数になる
+      q=`平行線と横断線で、一方の同位角が ${a}°、対応する角が 2x° です。x を求めなさい。`; ans=`${a/2}`;
+    }
+    return { q, ans };
+  },
+  triangle_angle: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(40,80), b=rnd(30,Math.min(70,175-a));
+      q=`三角形の2つの内角が ${a}°, ${b}° のとき、残りの内角を求めなさい。`; ans=`${180-a-b}°`;
+    } else if(diff==='normal') {
+      const a=rnd(40,80), b=rnd(30,60);
+      q=`三角形の外角の定理より、内角 ${a}°, ${b}° に対する外角を求めなさい。`; ans=`${a+b}°`;
+    } else {
+      const a=rnd(15,40)*2;  // 必ず偶数 → 底角が整数になる
+      q=`二等辺三角形の頂角が ${a}° のとき、1つの底角を求めなさい。`; ans=`${(180-a)/2}°`;
+    }
+    return { q, ans };
+  },
+  probability: (diff) => {
+    const pools = {
+      easy:['cardeven','coin1','dice1'],
+      normal:['dice2sum','coin2','cardmult','dice1'],
+      hard:['balls2','dice2cond','coin3','dice2sum','cards2']
+    };
+    const t = choice(pools[diff]||pools.normal);
+    if(t==='cardeven'){ const n=rnd(4,9); const [p,d]=frac(Math.floor(n/2),n); return {q:`1〜${n} の数字カードが1枚ずつあります。1枚引いて偶数になる確率を求めなさい。`, ans:fracStr(p,d)}; }
+    if(t==='coin1'){ return {q:`硬貨を1枚投げるとき、表が出る確率を求めなさい。`, ans:`1/2`}; }
+    if(t==='dice1'){ const cond=choice([['3の倍数',2],['偶数',3],['4以上',3],['素数',3],['5以下',5],['1か6',2]]); const [p,d]=frac(cond[1],6); return {q:`サイコロを1回投げるとき、${cond[0]}の目が出る確率を求めなさい。`, ans:fracStr(p,d)}; }
+    if(t==='dice2sum'){ const s=rnd(3,11); let c=0; for(let i=1;i<=6;i++)for(let j=1;j<=6;j++) if(i+j===s)c++; const [p,d]=frac(c,36); return {q:`大小2個のサイコロを投げ、目の和が ${s} になる確率を求めなさい。`, ans:fracStr(p,d)}; }
+    if(t==='coin2'){ const cond=choice([['2枚とも表','1/4'],['2枚とも裏','1/4'],['表と裏が1枚ずつ','1/2'],['少なくとも1枚は表','3/4']]); return {q:`硬貨を2枚投げるとき、${cond[0]}になる確率を求めなさい。`, ans:cond[1]}; }
+    if(t==='cardmult'){ const n=choice([6,8,9,10,12,15]); const m=choice([2,3,4]); let c=0; for(let i=1;i<=n;i++) if(i%m===0)c++; const [p,d]=frac(c,n); return {q:`1〜${n} の数字カードから1枚引くとき、${m}の倍数になる確率を求めなさい。`, ans:fracStr(p,d)}; }
+    if(t==='balls2'){ const r=rnd(2,5),w=rnd(2,4); const tot=r+w; const all=tot*(tot-1)/2; const cond=choice([['2個とも赤',r*(r-1)/2],['2個とも白',w*(w-1)/2],['赤と白が1個ずつ',r*w]]); const [p,d]=frac(cond[1],all); return {q:`赤玉${r}個・白玉${w}個から同時に2個取り出すとき、${cond[0]}になる確率を求めなさい。`, ans:fracStr(p,d)}; }
+    if(t==='dice2cond'){ const cond=choice([['積が偶数',(i,j)=>(i*j)%2===0],['同じ目（ゾロ目）',(i,j)=>i===j],['積が奇数',(i,j)=>(i*j)%2===1],['差が1',(i,j)=>Math.abs(i-j)===1]]); let c=0; for(let i=1;i<=6;i++)for(let j=1;j<=6;j++) if(cond[1](i,j))c++; const [p,d]=frac(c,36); return {q:`大小2個のサイコロを投げ、${cond[0]}になる確率を求めなさい。`, ans:fracStr(p,d)}; }
+    if(t==='cards2'){ const n=choice([4,5,6]); const all=n*(n-1)/2; let c=0; const labels=[]; for(let i=1;i<=n;i++)labels.push(i); for(let i=0;i<n;i++)for(let j=i+1;j<n;j++) if((labels[i]+labels[j])%2===0)c++; const [p,d]=frac(c,all); return {q:`1〜${n} の数字カードから同時に2枚引くとき、2枚の数の和が偶数になる確率を求めなさい。`, ans:fracStr(p,d)}; }
+    /* coin3 */ const cond=choice([['3枚とも表','1/8'],['3枚とも裏','1/8'],['少なくとも1枚は表','7/8'],['表がちょうど2枚','3/8'],['表がちょうど1枚','3/8']]); return {q:`硬貨を3枚投げるとき、${cond[0]}になる確率を求めなさい。`, ans:cond[1]};
+  },
+  inequality: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const b=nonzero(-8,8), sol=rnd(1,12);
+      q=`x ${b>=0?'+':''}${b} > ${sol+b}`; ans=`x>${sol}`;
+    } else if(diff==='normal') {
+      const a=rnd(2,6), sol=rnd(-6,8), b=nonzero(-8,8);
+      q=`${a}x ${b>=0?'+':''}${b} ≤ ${a*sol+b}`; ans=`x≤${sol}`;
+    } else {
+      const a=rnd(2,5), sol=rnd(-6,6), b=nonzero(-8,8);
+      q=`-${a}x ${b>=0?'+':''}${b} < ${-a*sol+b}`; ans=`x>${sol}`;
+    }
+    return { q:`次の不等式を解きなさい。\n${q}`, ans };
+  },
+  expand: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(1,6), b=nonzero(-6,6); const c=a+b, d=a*b;
+      q=`(x + ${a})(x ${b>=0?'+':''}${b})`;
+      ans=`x²${c>=0?'+':''}${c}x${d>=0?'+':''}${d}`;
+    } else if(diff==='normal') {
+      const a=rnd(2,6), t=choice(['p','m','d']);
+      if(t==='p'){ q=`(x + ${a})²`; ans=`x²+${2*a}x+${a*a}`; }
+      else if(t==='m'){ q=`(x - ${a})²`; ans=`x²-${2*a}x+${a*a}`; }
+      else { q=`(x + ${a})(x - ${a})`; ans=`x²-${a*a}`; }
+    } else {
+      const a=rnd(2,4), b=rnd(1,5), c=rnd(1,5);
+      const A=a*a, B=a*(b-c), C=-b*c;
+      q=`(${a}x + ${b})(${a}x - ${c})`;
+      ans=`${A}x²${B>=0?'+':''}${B}x${C>=0?'+':''}${C}`;
+    }
+    return { q:`次の式を展開しなさい。\n${q}`, ans };
+  },
+  factor: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const t=choice(['diffsq','common','perfsq']);
+      if(t==='diffsq'){ const a=rnd(2,10); q=`x² - ${a*a}`; ans=`(x+${a})(x-${a})`; }
+      else if(t==='common'){ const a=rnd(2,9), b=rnd(2,9); q=`${a*b}x + ${a*b*b}`; ans=`${a*b}(x+${b})`; }
+      else { const a=rnd(2,9); q=`x² + ${2*a}x + ${a*a}`; ans=`(x+${a})²`; }
+    } else if(diff==='normal') {
+      const t=choice(['trinom','trinom_neg','perfsq']);
+      if(t==='trinom'){ const p=rnd(1,7), r=rnd(1,7); q=`x² + ${p+r}x + ${p*r}`; ans=(p===r?`(x+${p})²`:`(x+${p})(x+${r})`); }
+      else if(t==='trinom_neg'){ const p=rnd(1,7), r=rnd(1,7); q=`x² - ${p+r}x + ${p*r}`; ans=(p===r?`(x-${p})²`:`(x-${p})(x-${r})`); }
+      else { const a=rnd(2,9); q=`x² - ${2*a}x + ${a*a}`; ans=`(x-${a})²`; }
+    } else {
+      const t=choice(['common_diff','common_trinom','mixed_sign']);
+      if(t==='common_diff'){ const a=rnd(2,5), b=rnd(2,6); q=`${a}x² - ${a*b*b}`; ans=`${a}(x+${b})(x-${b})`; }
+      else if(t==='common_trinom'){ const a=rnd(2,4), p=rnd(1,5), r=rnd(1,5); q=`${a}x² + ${a*(p+r)}x + ${a*p*r}`; ans=(p===r?`${a}(x+${p})²`:`${a}(x+${p})(x+${r})`); }
+      else { const p=rnd(1,6), r=rnd(p+1,9); q=`x² + ${p-r}x ${-p*r>=0?'+':''}${-p*r}`; ans=`(x+${p})(x-${r})`; }
+    }
+    return { q:`次の式を因数分解しなさい。\n${q}`, ans };
+  },
+  sqrt_calc: (diff) => {
+    const pools = { easy:['perfect','mult_int'], normal:['addlike','sublike','mult'], hard:['simplify','div','multcoef'] };
+    const t = choice(pools[diff]||pools.normal);
+    if(t==='perfect'){ const a=choice([4,9,16,25,36,49,64,81,100]); return {q:`√${a} を求めなさい。`, ans:String(Math.sqrt(a))}; }
+    if(t==='mult_int'){ const p=choice([[2,8],[3,12],[5,20],[2,18],[3,27],[5,5]]); return {q:`√${p[0]} × √${p[1]} を計算しなさい。`, ans:String(Math.sqrt(p[0]*p[1]))}; }
+    if(t==='addlike'){ const k=choice([2,3,5,7]), a=rnd(2,7), b=rnd(2,6); return {q:`${a}√${k} + ${b}√${k} を計算しなさい。`, ans:`${a+b}√${k}`}; }
+    if(t==='sublike'){ const k=choice([2,3,5,7]), a=rnd(5,9), b=rnd(1,a-1); return {q:`${a}√${k} − ${b}√${k} を計算しなさい。`, ans:(a-b===1?`√${k}`:`${a-b}√${k}`)}; }
+    if(t==='mult'){ const b=choice([2,3,5,6,7]), c=choice([2,3,5,6,7]); const prod=b*c; const r=Math.floor(Math.sqrt(prod)); let outer=1,inner=prod; for(let i=Math.floor(Math.sqrt(prod));i>=1;i--){ if(prod%(i*i)===0){ outer=i; inner=prod/(i*i); break; } } const ans = inner===1?String(outer):(outer===1?`√${inner}`:`${outer}√${inner}`); return {q:`√${b} × √${c} を計算しなさい。`, ans}; }
+    if(t==='simplify'){ const a=rnd(2,5), b=choice([2,3,5,7]); return {q:`√${a*a*b} を簡単にしなさい。`, ans:`${a}√${b}`}; }
+    if(t==='div'){ const p=choice([[8,2,2],[12,3,2],[18,2,3],[27,3,3],[20,5,2],[50,2,5]]); return {q:`√${p[0]} ÷ √${p[1]} を計算しなさい。`, ans:String(p[2])}; }
+    /* multcoef */ const a=rnd(2,4), b=choice([2,3,5]), c=rnd(2,4), d=choice([2,3,5]); const coef=a*c, prod=b*d; let outer=1,inner=prod; for(let i=Math.floor(Math.sqrt(prod));i>=1;i--){ if(prod%(i*i)===0){ outer=i; inner=prod/(i*i); break; } } const co=coef*outer; const ans = inner===1?String(co):(co===1?`√${inner}`:`${co}√${inner}`); return {q:`${a}√${b} × ${c}√${d} を計算しなさい。`, ans};
+  },
+  quadratic_eq: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const t=choice(['sq','sqshift','factored','common']);
+      if(t==='sq'){ const a=rnd(2,12); q=`x² = ${a*a}`; ans=`x=±${a}`; }
+      else if(t==='sqshift'){ const a=rnd(2,9), p=rnd(1,6); q=`(x ${-p>=0?'+':''}${-p})² = ${a*a}`; ans=`x=${p-a},${p+a}`; }
+      else if(t==='factored'){ const p=rnd(1,9), r=rnd(1,9); q=`(x - ${p})(x - ${r}) = 0`; ans=(p===r?`x=${p}`:`x=${Math.min(p,r)},${Math.max(p,r)}`); }
+      else { const a=rnd(1,9); q=`x² - ${a}x = 0`; ans=`x=0,${a}`; }
+    } else if(diff==='normal') {
+      const p=rnd(-5,5), r=rnd(-6,6);
+      const b=-(p+r), c=p*r;
+      q=`x² ${b>=0?'+':''}${b}x ${c>=0?'+':''}${c} = 0`;
+      const s1=Math.min(p,r), s2=Math.max(p,r);
+      ans = s1===s2?`x=${s1}`:`x=${s1},${s2}`;
+    } else {
+      // 整数解 p, r と係数 a から a(x-p)(x-r)=0 を展開（解の公式の練習用）
+      const a=rnd(2,3), p=rnd(-5,5), r=rnd(-5,5);
+      const b=-a*(p+r), c=a*p*r;
+      q=`${a}x² ${b>=0?'+':''}${b}x ${c>=0?'+':''}${c} = 0`;
+      const s1=Math.min(p,r), s2=Math.max(p,r);
+      ans = s1===s2?`x=${s1}`:`x=${s1},${s2}`;
+    }
+    return { q:`次の方程式を解きなさい。\n${q}`, ans };
+  },
+  quadratic_func: (diff) => {
+    const a=choice([-3,-2,-1,1,2,3]);
+    let q,ans;
+    if(diff==='easy') {
+      const x=rnd(-4,4);
+      q=`y = ${a}x² で x = ${x} のときの y を求めなさい。`; ans=String(a*x*x);
+    } else if(diff==='normal') {
+      const t=choice(['point','rate','vertex','compare']);
+      if(t==='point'){ const x=nonzero(-5,5); q=`関数 y = ${a}x² 上で x = ${x} のときの y 座標を求めなさい。`; ans=String(a*x*x); }
+      else if(t==='rate'){ const x1=rnd(1,4), x2=x1+rnd(1,3); q=`関数 y = ${a}x² で、x が ${x1} から ${x2} まで増加するときの変化の割合を求めなさい。`; ans=String(a*(x1+x2)); }
+      else if(t==='vertex'){ q=`関数 y = ${a}x² の頂点の座標を答えなさい。`; ans=`(0,0)`; }
+      else { const x=rnd(1,5); q=`関数 y = ${a}x² で x = ${x} と x = ${-x} のときの y の値は等しいか、答えなさい（等しい／等しくない）。`; ans=`等しい`; }
+    } else {
+      const h=rnd(-3,3), k=nonzero(-6,6);
+      q=`関数 y = ${a}(x ${-h>=0?'+':''}${-h})² ${k>=0?'+':''}${k} の頂点を答えなさい。`; ans=`(${h},${k})`;
+    }
+    return { q, ans };
+  },
+  similar: (diff) => {
+    if(diff==='easy') {
+      const t=choice(['side','side2']);
+      if(t==='side'){ const r=rnd(2,5), a=rnd(3,12); return { q:`相似比 1:${r} の図形で、小さい方の辺が ${a} cm のとき、対応する辺を求めなさい。`, ans:String(a*r), unit:'cm' }; }
+      const m=rnd(2,4), n=rnd(m+1,m+4), a=rnd(2,6); return { q:`相似比 ${m}:${n} の図形で、${m} にあたる辺が ${a*m} cm のとき、${n} にあたる対応する辺を求めなさい。`, ans:String(a*n), unit:'cm' };
+    } else if(diff==='normal') {
+      const t=choice(['area_big','area_small','perimeter']);
+      const m=rnd(2,4), n=rnd(m+1,m+4);
+      if(t==='area_big'){ const k=rnd(1,3); return { q:`相似比 ${m}:${n} の三角形で、大きい方の面積が ${n*n*k} cm² のとき、小さい方の面積を求めなさい。`, ans:String(m*m*k), unit:'cm²' }; }
+      if(t==='area_small'){ const k=rnd(1,3); return { q:`相似比 ${m}:${n} の三角形で、小さい方の面積が ${m*m*k} cm² のとき、大きい方の面積を求めなさい。`, ans:String(n*n*k), unit:'cm²' }; }
+      const p=rnd(2,6); return { q:`相似比 ${m}:${n} の図形で、小さい方の周の長さが ${m*p} cm のとき、大きい方の周の長さを求めなさい。`, ans:String(n*p), unit:'cm' };
+    } else {
+      const t=choice(['ratio','parallel_len','area_ratio']);
+      if(t==='ratio'){ const a=rnd(3,10), b=rnd(2,9); const g=gcd(a,a+b); return { q:`△ABCでDE//BC、AD=${a}, DB=${b} のとき、AD:AB を最も簡単な整数の比で答えなさい。`, ans:`${a/g}:${(a+b)/g}` }; }
+      if(t==='parallel_len'){ const ad=rnd(2,5), ab=ad+rnd(2,5), bc=rnd(2,8)*ab; return { q:`△ABCでDE//BC、AD=${ad}, AB=${ab}, BC=${bc} のとき、DE の長さを求めなさい。`, ans:String(bc*ad/ab), unit:'cm' }; }
+      const m=rnd(2,4), n=rnd(m+1,m+4); return { q:`相似比 ${m}:${n} の2つの図形の面積比を、最も簡単な整数の比で答えなさい。`, ans:`${m*m}:${n*n}` };
+    }
+  },
+  circle_angle: (diff) => {
+    let q,ans;
+    if(diff==='easy') {
+      const a=rnd(30,80);
+      q=`中心角 ${2*a}° の弧に対する円周角を求めなさい。`; ans=`${a}°`;
+    } else if(diff==='normal') {
+      const a=rnd(25,70);
+      q=`円周角が ${a}° のとき、同じ弧に対する中心角を求めなさい。`; ans=`${2*a}°`;
+    } else {
+      const a=rnd(60,120);
+      q=`円に内接する四角形ABCDで ∠A = ${a}° のとき ∠C を求めなさい。`; ans=`${180-a}°`;
+    }
+    return { q, ans };
+  },
+  pythagorean: (diff) => {
+    // 基本となるピタゴラス数を整数倍して多くの組を作る
+    const prim=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41]];
+    const makeTriple=()=>{ const [a,b,c]=choice(prim); const k=rnd(1,3); return [a*k,b*k,c*k]; };
+    if(diff==='easy') {
+      const [a,b,c]=makeTriple();
+      return { q:`直角をはさむ2辺が ${a} cm, ${b} cm の直角三角形の斜辺を求めなさい。`, ans:String(c), unit:'cm' };
+    } else if(diff==='normal') {
+      const [a,b,c]=makeTriple();
+      const givenA=choice([true,false]);
+      return { q:`斜辺 ${c} cm、他の1辺 ${givenA?a:b} cm の直角三角形の残りの辺を求めなさい。`, ans:String(givenA?b:a), unit:'cm' };
+    } else {
+      const sub=choice(['box','square','equilateral']);
+      if(sub==='box'){ const a=rnd(2,6), b=rnd(2,8); return { q:`底面が1辺 ${a} cm の正方形、高さ ${b} cm の直方体の対角線を求めなさい。（√で答えよ）`, ans:`√${2*a*a+b*b}`, unit:'cm' }; }
+      if(sub==='square'){ const a=rnd(2,12); return { q:`1辺 ${a} cm の正方形の対角線の長さを求めなさい。（√で答えよ）`, ans:`√${2*a*a}`, unit:'cm' }; }
+      /* equilateral 高さ */ const a=rnd(2,12); return { q:`1辺 ${2*a} cm の正三角形の高さを求めなさい。（√で答えよ）`, ans:`√${3*a*a}`, unit:'cm' };
+    }
+  },
+  // 中1 資料の整理（代表値・度数分布表・相対度数・累積度数 など）
+  data_basic: (diff) => {
+    const pools = {
+      easy:   ['range','median','mode','classval'],
+      normal: ['mean','relfreq','cumfreq','median','mode'],
+      hard:   ['tablemean','relfreq','cumrelfreq','relfreq_inv']
+    };
+    const t = choice(pools[diff]||pools.normal);
+
+    if(t==='range'){
+      const arr=[]; for(let i=0;i<6;i++) arr.push(rnd(1,40));
+      return {q:`次のデータの範囲（最大値−最小値）を求めなさい。\n${arr.join(', ')}`, ans:String(Math.max(...arr)-Math.min(...arr))};
+    }
+    if(t==='median'){
+      const set=new Set(); while(set.size<5) set.add(rnd(1,40));
+      const arr=[...set], s=[...arr].sort((a,b)=>a-b);
+      return {q:`次のデータの中央値を求めなさい。\n${arr.join(', ')}`, ans:String(s[2])};
+    }
+    if(t==='mode'){
+      const m=rnd(2,15); const set=new Set([m]); while(set.size<4) set.add(rnd(2,15));
+      const others=[...set].filter(x=>x!==m);
+      const arr=[m,m,m, ...others];                 // m が3回で最頻
+      for(let i=arr.length-1;i>0;i--){const j=rnd(0,i);[arr[i],arr[j]]=[arr[j],arr[i]];}
+      return {q:`次のデータの最頻値を求めなさい。\n${arr.join(', ')}`, ans:String(m)};
+    }
+    if(t==='classval'){
+      const a=choice([10,20,30,40,50]); const w=10;
+      return {q:`度数分布表で「${a} 以上 ${a+w} 未満」の階級の階級値を求めなさい。`, ans:String(a+w/2)};
+    }
+    if(t==='mean'){
+      const m=rnd(6,14); const arr=[m,m,m,m,m]; const d1=rnd(1,4),d2=rnd(1,4);
+      arr[0]+=d1; arr[1]-=d1; arr[2]+=d2; arr[3]-=d2;
+      return {q:`次のデータの平均値を求めなさい。\n${arr.join(', ')}`, ans:String(m)};
+    }
+    if(t==='relfreq'){
+      const N=choice([20,25,50]); const f=rnd(1,N-1);
+      return {q:`全体の度数が ${N} で、ある階級の度数が ${f} です。この階級の相対度数を求めなさい。`, ans:String(f/N)};
+    }
+    if(t==='relfreq_inv'){
+      const N=choice([20,25,50]); const f=rnd(1,N-1); const rel=f/N;   // 必ず割り切れる組
+      return {q:`度数の合計が ${N} で、ある階級の相対度数が ${rel} です。この階級の度数を求めなさい。`, ans:String(f)};
+    }
+    if(t==='cumfreq'){
+      const f=[rnd(2,8),rnd(2,8),rnd(2,8),rnd(2,8)]; const k=rnd(2,4);
+      const cum=f.slice(0,k).reduce((a,b)=>a+b,0);
+      return {q:`各階級の度数が小さい方から順に ${f.join(', ')} です。小さい方から ${k} 番目の階級までの累積度数を求めなさい。`, ans:String(cum)};
+    }
+    if(t==='cumrelfreq'){
+      const N=choice([20,25,50]); const cum=rnd(1,N);
+      return {q:`度数の合計が ${N} で、ある階級までの累積度数が ${cum} です。累積相対度数を求めなさい。`, ans:String(cum/N)};
+    }
+    /* tablemean: 度数分布表からの平均値（左右対称にして整数になるよう設計） */
+    const M=choice([20,30,40,50]); const a=rnd(2,6), b=rnd(2,8);
+    const mids=[M-10,M,M+10], freq=[a,b,a];
+    const total=a+b+a, sum=mids[0]*a+mids[1]*b+mids[2]*a;
+    return {q:`度数分布表で、階級値が ${mids.join(', ')}、対応する度数が ${freq.join(', ')} です。このデータの平均値を求めなさい。`, ans:String(sum/total)};
+  },
+  // 中2 データの分布（四分位数・四分位範囲・箱ひげ図 など）
+  data_dist: (diff) => {
+    const pools = {
+      easy:   ['median','range','minmax'],
+      normal: ['q1','q3','iqr'],
+      hard:   ['iqr','box_iqr','box_median','box_range']
+    };
+    const t = choice(pools[diff]||pools.normal);
+
+    // n=7 のデータから四分位数を求める（教科書方式）
+    const makeSet = () => { const s=new Set(); while(s.size<7) s.add(rnd(1,50)); const arr=[...s]; const sorted=[...arr].sort((x,y)=>x-y); return {arr, sorted}; };
+
+    if(t==='median'){ const {arr,sorted}=makeSet(); return {q:`次のデータの中央値を求めなさい。\n${arr.join(', ')}`, ans:String(sorted[3])}; }
+    if(t==='range'){ const {arr,sorted}=makeSet(); return {q:`次のデータの範囲を求めなさい。\n${arr.join(', ')}`, ans:String(sorted[6]-sorted[0])}; }
+    if(t==='minmax'){ const {arr,sorted}=makeSet(); const pick=choice([['最小値',sorted[0]],['最大値',sorted[6]]]); return {q:`次のデータの${pick[0]}を求めなさい。\n${arr.join(', ')}`, ans:String(pick[1])}; }
+    if(t==='q1'){ const {arr,sorted}=makeSet(); return {q:`次のデータの第1四分位数を求めなさい。\n${arr.join(', ')}`, ans:String(sorted[1])}; }
+    if(t==='q3'){ const {arr,sorted}=makeSet(); return {q:`次のデータの第3四分位数を求めなさい。\n${arr.join(', ')}`, ans:String(sorted[5])}; }
+    if(t==='iqr'){ const {arr,sorted}=makeSet(); return {q:`次のデータの四分位範囲を求めなさい。\n${arr.join(', ')}`, ans:String(sorted[5]-sorted[1])}; }
+
+    // 箱ひげ図の五数要約からの読み取り
+    const mn=rnd(1,8), q1=mn+rnd(3,8), med=q1+rnd(3,8), q3=med+rnd(3,8), mx=q3+rnd(3,8);
+    const summary=`最小値 ${mn}, 第1四分位数 ${q1}, 中央値 ${med}, 第3四分位数 ${q3}, 最大値 ${mx}`;
+    if(t==='box_iqr')    return {q:`箱ひげ図が次の値を表しています。四分位範囲を求めなさい。\n${summary}`, ans:String(q3-q1)};
+    if(t==='box_median') return {q:`箱ひげ図が次の値を表しています。中央値を求めなさい。\n${summary}`, ans:String(med)};
+    /* box_range */      return {q:`箱ひげ図が次の値を表しています。範囲を求めなさい。\n${summary}`, ans:String(mx-mn)};
+  },
+};
+
+// ===== 単元選択UI =====
+function buildUnitArea() {
+  const area = document.getElementById('unitArea');
+  area.innerHTML = '';
+  Object.entries(UNITS).forEach(([grade, units]) => {
+    const block = document.createElement('div');
+    block.className = 'grade-block';
+    block.innerHTML = `<div class="grade-title">${grade}
+      <button onclick="toggleGrade('${grade}',true)">全選択</button>
+      <button onclick="toggleGrade('${grade}',false)">解除</button></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'unit-grid';
+    units.forEach(u => {
+      const lbl = document.createElement('label');
+      lbl.className = 'unit-chip';
+      lbl.dataset.grade = grade;
+      lbl.innerHTML = `<input type="checkbox" value="${u.id}" onchange="onUnitToggle(this)"><span>${u.label}</span>`;
+      grid.appendChild(lbl);
+    });
+    block.appendChild(grid);
+    area.appendChild(block);
+  });
+}
+function onUnitToggle(cb) {
+  cb.closest('.unit-chip').classList.toggle('checked', cb.checked);
+}
+function toggleGrade(grade, on) {
+  document.querySelectorAll(`.unit-chip[data-grade="${grade}"]`).forEach(chip => {
+    const cb = chip.querySelector('input');
+    cb.checked = on;
+    chip.classList.toggle('checked', on);
+  });
+}
+function getSelectedUnits() {
+  return [...document.querySelectorAll('#unitArea input:checked')].map(cb => cb.value);
+}
+
+// ===== 成績データの保存・読み込み（localStorage） =====
+const STORE_KEY = 'mathTest_seiseki_v1';
+let store = { students:{}, current:null };
+
+function loadStore() {
+  try { const raw = localStorage.getItem(STORE_KEY); if(raw) store = JSON.parse(raw); } catch(e) {}
+  if(!store || typeof store!=='object') store = {};
+  if(!store.students) store.students = {};
+  if(store.current && !store.students[store.current]) store.current = null;
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+  catch(e) { console.warn('保存に失敗しました', e); alert('成績の保存に失敗しました。ブラウザの設定をご確認ください。'); }
+}
+function curStudent() { return (store.current && store.students[store.current]) ? store.students[store.current] : null; }
+
+// ===== 生徒の管理 =====
+function refreshStudentSelect() {
+  const sel = document.getElementById('studentSelect');
+  const names = Object.keys(store.students);
+  sel.innerHTML = names.length
+    ? names.map(n => `<option value="${escapeHtml(n)}" ${n===store.current?'selected':''}>${escapeHtml(n)}</option>`).join('')
+    : '<option value="">（生徒が未登録です）</option>';
+}
+function addStudent() {
+  const name = (prompt('生徒の名前を入力してください') || '').trim();
+  if(!name) return;
+  if(store.students[name]) { alert('同じ名前の生徒がすでに登録されています。'); return; }
+  store.students[name] = { units:{} };
+  store.current = name;
+  saveStore(); refreshStudentSelect(); renderDashboard();
+}
+function onStudentChange() {
+  store.current = document.getElementById('studentSelect').value || null;
+  saveStore(); renderDashboard();
+}
+function renameStudent() {
+  if(!store.current) { alert('先に生徒を選択してください。'); return; }
+  const nn = (prompt('新しい名前を入力してください', store.current) || '').trim();
+  if(!nn || nn===store.current) return;
+  if(store.students[nn]) { alert('同じ名前の生徒がすでに登録されています。'); return; }
+  store.students[nn] = store.students[store.current];
+  delete store.students[store.current];
+  store.current = nn;
+  saveStore(); refreshStudentSelect(); renderDashboard();
+}
+function deleteStudent() {
+  if(!store.current) return;
+  if(!confirm(`「${store.current}」さんの成績データを削除します。よろしいですか？`)) return;
+  delete store.students[store.current];
+  store.current = Object.keys(store.students)[0] || null;
+  saveStore(); refreshStudentSelect(); renderDashboard();
+}
+
+// ===== バックアップ（書き出し・読み込み） =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(store,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const d = new Date();
+  a.download = `小テスト成績データ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+// 各回の合計点＋単元別正答率をCSVで書き出し（Excelで開ける）
+function exportCsv() {
+  const names = Object.keys(store.students);
+  if(names.length===0) { alert('生徒が登録されていません。'); return; }
+  const esc = v => {
+    const s = String(v==null?'':v);
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  };
+  const lines = [];
+
+  // 【1】各回の小テスト合計点
+  lines.push('■ テストごとの合計点');
+  lines.push(['日時','生徒','タイトル','難易度','問題数','正解数','得点率(%)'].map(esc).join(','));
+  let any = false;
+  names.forEach(n => {
+    (store.students[n].history||[]).forEach(h => {
+      any = true;
+      const rate = h.total>0 ? Math.round(h.correct/h.total*100) : '';
+      lines.push([h.date, n, h.title||'', diffLabel(h.diff)||'', h.total, h.correct, rate].map(esc).join(','));
+    });
+  });
+  if(!any) lines.push('（まだ記録がありません）');
+
+  // 【2】単元別の正答率（累計）
+  lines.push('');
+  lines.push('■ 単元別の正答率（累計）');
+  lines.push(['生徒','単元','正解数','出題数','正答率(%)'].map(esc).join(','));
+  const order = Object.values(UNITS).flat();
+  names.forEach(n => {
+    const stu = store.students[n];
+    order.forEach(u => {
+      const s = stu.units && stu.units[u.id];
+      if(!s || s.total===0) return;
+      lines.push([n, u.label, s.correct, s.total, Math.round(s.correct/s.total*100)].map(esc).join(','));
+    });
+  });
+
+  const blob = new Blob(['﻿'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  a.download = `小テスト成績_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(ev) {
+  const f = ev.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if(!d || !d.students) throw new Error('形式が不正');
+      if(!confirm('現在の成績データを、読み込んだデータで置き換えます。よろしいですか？')) return;
+      store = d;
+      if(!store.current || !store.students[store.current]) store.current = Object.keys(store.students)[0] || null;
+      saveStore(); refreshStudentSelect(); renderDashboard();
+      alert('成績データを読み込みました。');
+    } catch(e) { alert('ファイルの読み込みに失敗しました。正しいバックアップファイルを選んでください。'); }
+  };
+  rd.readAsText(f);
+  ev.target.value = '';
+}
+
+// ===== 成績の記録 =====
+function recordResult() {
+  if(!store.current) { alert('先に生徒を選択（または追加）してください。'); return; }
+  if(testRecorded) { alert('このテストの成績はすでに記録済みです。'); return; }
+  const graded = marks.filter(m => m!==null).length;
+  if(graded===0) { alert('採点（○×）を入力してから記録してください。'); return; }
+  const stu = store.students[store.current];
+  const perUnit = {};   // この回の単元別集計
+  let correctCnt = 0;
+  testData.forEach((t,i) => {
+    if(marks[i]===null) return;
+    const u = stu.units[t.unitId] || (stu.units[t.unitId] = { total:0, correct:0 });
+    u.total++; if(marks[i]===true) u.correct++;
+    const pu = perUnit[t.unitId] || (perUnit[t.unitId] = { total:0, correct:0 });
+    pu.total++; if(marks[i]===true) { pu.correct++; correctCnt++; }
+  });
+  // この回のテスト履歴を保存
+  if(!stu.history) stu.history = [];
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  stu.history.push({
+    date: `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+    title: testTitle, diff: testDiffStr,
+    total: graded, correct: correctCnt, units: perUnit
+  });
+  saveStore();
+  testRecorded = true;
+  renderDashboard();
+  const btn = document.getElementById('recordBtn');
+  btn.textContent = '✓ 記録しました'; btn.disabled = true;
+  alert(`${store.current} さんの成績（${graded}問）を記録しました。`);
+}
+
+// ===== ダッシュボード描画 =====
+function accColor(acc) { return acc<0.6 ? '#dc2626' : acc<0.8 ? '#d97706' : '#16a34a'; }
+function renderDashboard() {
+  document.getElementById('dashName').textContent = store.current || '（生徒未選択）';
+  const body = document.getElementById('dashBody');
+  const stu = curStudent();
+  if(!stu) { body.innerHTML = '<div class="empty-note">生徒を追加すると、ここに単元別の正答率が記録されていきます。</div>'; return; }
+
+  let totalAll=0, correctAll=0, attempted=0;
+  let html = '';
+  Object.entries(UNITS).forEach(([grade, units]) => {
+    const rows = units.filter(u => stu.units[u.id] && stu.units[u.id].total>0);
+    if(rows.length===0) return;
+    html += `<div class="dash-grade"><h3>${grade}</h3>`;
+    rows.forEach(u => {
+      const s = stu.units[u.id];
+      const acc = s.correct/s.total;
+      totalAll += s.total; correctAll += s.correct; attempted++;
+      const weak = (s.total>=3 && acc<0.5) ? '<span class="weak-tag">弱点</span>' : '';
+      html += `<div class="dash-row">
+        <div class="dash-label">${u.label}${weak}</div>
+        <div class="dash-barwrap"><div class="dash-bar" style="width:${Math.round(acc*100)}%; background:${accColor(acc)}"></div></div>
+        <div class="dash-pct">${Math.round(acc*100)}%（${s.correct}/${s.total}）</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  if(attempted===0) { body.innerHTML = '<div class="empty-note">まだ記録がありません。テストを採点して「この成績を記録」を押すと反映されます。</div>'; return; }
+  const overall = Math.round(correctAll/totalAll*100);
+  body.innerHTML = `<div class="dash-overall">全体の正答率：<b>${overall}%</b>（${correctAll}/${totalAll}問）　／　挑戦した単元：${attempted}</div>` + html;
+}
+
+// ===== 弱点単元の自動選択 =====
+function selectWeakUnits() {
+  const stu = curStudent();
+  if(!stu) { alert('先に生徒を選択してください。'); return; }
+  const weak = [];
+  Object.values(UNITS).flat().forEach(u => {
+    const s = stu.units[u.id];
+    if(s && s.total>=3 && s.correct/s.total < 0.5) weak.push(u.id);
+  });
+  if(weak.length===0) { alert('弱点（3問以上挑戦して正答率50%未満）の単元はまだありません。'); return; }
+  document.querySelectorAll('#unitArea input').forEach(cb => {
+    const on = weak.includes(cb.value);
+    cb.checked = on;
+    cb.closest('.unit-chip').classList.toggle('checked', on);
+  });
+  document.getElementById('weaknessMode').checked = true;
+  alert(`弱点 ${weak.length} 単元を選択しました。このまま「テストを作成」を押してください。`);
+}
+
+function weightedPick(arr, weights) {
+  const sum = weights.reduce((a,b)=>a+b,0);
+  if(sum===0) return choice(arr);
+  let r = Math.random()*sum;
+  for(let i=0;i<arr.length;i++){ r -= weights[i]; if(r<0) return arr[i]; }
+  return arr[arr.length-1];
+}
+
+// ===== テスト生成 =====
+let testData = [];
+let marks = [];
+let testRecorded = false;
+let testTitle = '数学 小テスト';
+let testDiffStr = 'normal';
+
+function generateTest() {
+  const units = getSelectedUnits();
+  if(units.length === 0) { alert('単元を1つ以上選んでください。'); return; }
+  const count = Math.max(1, Math.min(30, parseInt(document.getElementById('countInput').value)||10));
+  const diffMode = document.getElementById('diffSelect').value;
+  const title = document.getElementById('titleInput').value || '数学 小テスト';
+  testTitle = title; testDiffStr = diffMode;
+
+  // 出題する単元の並びを決定（弱点モードなら正答率の低い単元を多めに）
+  const weakOn = document.getElementById('weaknessMode').checked;
+  let unitSeq;
+  if(weakOn && curStudent()) {
+    const stu = curStudent();
+    const weights = units.map(uid => {
+      const s = stu.units[uid];
+      if(!s || s.total===0) return 0.6;                 // 未挑戦は中くらいの重み
+      return (1 - s.correct/s.total) + 0.15;            // 正答率が低いほど重みが大きい
+    });
+    unitSeq = Array.from({length:count}, () => weightedPick(units, weights));
+  } else {
+    if(weakOn && !curStudent()) alert('弱点モードは生徒を選択すると有効になります。今回は通常出題します。');
+    unitSeq = Array.from({length:count}, (_,i) => units[i % units.length]);
+  }
+
+  // 小数が3桁以上続く非現実的な値を含むかどうか判定
+  const hasUglyDecimal = (r) => /\.\d{3,}/.test(String(r.q)) || /\.\d{3,}/.test(String(r.ans));
+
+  testData = [];
+  const seen = new Set();   // 既出の問題文（重複防止）
+  for(let i=0; i<count; i++) {
+    const uid = unitSeq[i]; // 出題する単元（弱点モード対応）
+    const diff = diffMode==='mix' ? choice(['easy','normal','hard']) : diffMode;
+    let result, fallback=null;
+    // 長い小数を避けつつ、既出と重複しない問題が出るまで最大80回まで作り直す
+    for(let attempt=0; attempt<80; attempt++) {
+      try { result = generators[uid](diff); } catch(e) { result = generators[uid]('normal'); }
+      if(hasUglyDecimal(result)) continue;
+      fallback = result;                       // 小数条件は満たす候補を保持
+      if(!seen.has(result.q)) break;           // 未出題ならこれを採用
+    }
+    // バリエーションが尽きて全て既出だった場合は、小数条件を満たす候補を使う
+    if(!result || (seen.has(result.q) && fallback)) result = fallback || result;
+    seen.add(result.q);
+    testData.push({ ...result, unitId: uid, diff });
+  }
+  // シャッフル
+  for(let i=testData.length-1; i>0; i--){ const j=rnd(0,i); [testData[i],testData[j]]=[testData[j],testData[i]]; }
+
+  marks = new Array(testData.length).fill(null);
+  testRecorded = false;
+  const rbtn = document.getElementById('recordBtn');
+  if(rbtn) { rbtn.textContent = '✔ この成績を記録'; rbtn.disabled = false; }
+
+  renderWorksheet(title);
+  renderGradePanel();
+  document.getElementById('resultPanel').style.display = 'block';
+  document.getElementById('resultPanel').scrollIntoView({behavior:'smooth'});
+}
+
+// ===== 印刷ワークシート描画 =====
+function renderWorksheet(title) {
+  document.getElementById('wsTitle').textContent = title;
+  document.getElementById('wsTotal').textContent = testData.length + '問';
+  const d = new Date();
+  document.getElementById('wsDate').textContent = `${d.getFullYear()}年 ${d.getMonth()+1}月 ${d.getDate()}日`;
+  const grid = document.getElementById('wsGrid');
+  grid.innerHTML = testData.map((t,i) => `
+    <div class="ws-item">
+      <div class="ws-qnum">(${i+1})</div>
+      <div class="ws-qbody">
+        <div class="ws-qtext">${escapeHtml(t.q)}</div>
+        <div class="ws-ansline"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ===== 採点パネル描画 =====
+function renderGradePanel() {
+  const list = document.getElementById('answerList');
+  list.innerHTML = testData.map((t,i) => `
+    <div class="answer-item">
+      <div class="ai-num">(${i+1})</div>
+      <div class="ai-body">
+        <div class="ai-unit">${escapeHtml(LABEL_OF[t.unitId])}・${escapeHtml(diffLabel(t.diff))}</div>
+        <div class="ai-q">${escapeHtml(t.q).replace(/\n/g,'　')}</div>
+        <div class="ai-answer"><span class="lbl">解答</span>${escapeHtml(t.ans)}${t.unit?(' '+t.unit):''}</div>
+      </div>
+      <div class="ai-mark">
+        <button class="mark-btn maru" data-i="${i}" onclick="setMark(${i},true)">○</button>
+        <button class="mark-btn batsu" data-i="${i}" onclick="setMark(${i},false)">×</button>
+      </div>
+    </div>`).join('');
+  updateSummary();
+}
+
+function setMark(i, ok) {
+  marks[i] = (marks[i]===ok) ? null : ok; // 同じボタン再押しで解除
+  refreshMarkButtons();
+  updateSummary();
+}
+function refreshMarkButtons() {
+  document.querySelectorAll('.mark-btn').forEach(btn => {
+    const i = +btn.dataset.i;
+    const isMaru = btn.classList.contains('maru');
+    btn.classList.toggle('on', marks[i]===true && isMaru || marks[i]===false && !isMaru);
+  });
+}
+function markAll(ok) { marks = marks.map(()=>ok); refreshMarkButtons(); updateSummary(); }
+function resetMarks() { marks = marks.map(()=>null); refreshMarkButtons(); updateSummary(); }
+
+function updateSummary() {
+  const correct = marks.filter(m=>m===true).length;
+  const wrong = marks.filter(m=>m===false).length;
+  const total = testData.length;
+  document.getElementById('correctVal').textContent = correct;
+  document.getElementById('wrongVal').textContent = wrong;
+  document.getElementById('scoreVal').textContent = `${correct}/${total}`;
+  const graded = correct+wrong;
+  document.getElementById('rateVal').textContent = graded>0 ? Math.round(correct/graded*100)+'%' : '－';
+}
+
+// ===== util =====
+function diffLabel(d){ return {easy:'やさしい',normal:'ふつう',hard:'むずかしい'}[d]||d; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// init
+loadStore();
+refreshStudentSelect();
+renderDashboard();
+buildUnitArea();
+</script>
+</body>
+</html>
